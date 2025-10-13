@@ -1,0 +1,105 @@
+{
+  "app": {
+    "title": "투기 계산기",
+    "subtitle": "북진팀 양적 리스크 관리 전문",
+    "description": "레버리지 거래, 수익 재투자, 복리 계산을 지원하는 전문 투기 계산기"
+  },
+  "navigation": {
+    "calculator": "계산기",
+    "profile": "프로필",
+    "settings": "설정",
+    "logout": "로그아웃"
+  },
+  "calculator": {
+    "title": "투기 계산기",
+    "accountFunds": "계좌 총 자금",
+    "leverage": "레버리지",
+    "direction": "방향",
+    "long": "롱",
+    "short": "숏",
+    "entryPrice": "진입가",
+    "riskRatio": "리스크 비율 (%)",
+    "feeEstimate": "수수료 추정 (%)",
+    "profitReinvestment": "수익 재투자",
+    "profitTrigger": "수익 트리거 (%)",
+    "reinvestmentRatio": "재투자 비율 (%)",
+    "compoundInterest": "복리 계산",
+    "rounds": "라운드",
+    "stopLoss": "손절가",
+    "profitLossRatio": "손익비",
+    "calculate": "계산",
+    "reset": "초기화"
+  },
+  "results": {
+    "basicCalculation": "기본 계산 결과",
+    "stopLossPrice": "손절가",
+    "takeProfitPrice": "익절가",
+    "marginUsed": "진입 사용 자금",
+    "fee": "수수료",
+    "pnl": "평가 손익",
+    "riskRatio": "리스크 비율",
+    "notionalValue": "명목 포지션 가치",
+    "profitReinvestment": "수익 재투자 계산",
+    "triggerPrice": "재투자 트리거 가격",
+    "newCostPrice": "재투자 후 평균 단가",
+    "additionalNotionalValue": "추가 명목 가치",
+    "additionalMargin": "추가 마진",
+    "newStopLoss": "재투자 후 손절가",
+    "newTakeProfit": "재투자 후 익절가",
+    "newRiskRatio": "리스크 비율",
+    "totalPositionValue": "재투자 후 총 포지션 가치",
+    "compoundInterest": "복리 계산 결과",
+    "round": "{{round}}라운드",
+    "totalFunds": "총 자금"
+  },
+  "auth": {
+    "login": "로그인",
+    "register": "회원가입",
+    "email": "이메일",
+    "password": "비밀번호",
+    "confirmPassword": "비밀번호 확인",
+    "forgotPassword": "비밀번호를 잊으셨나요?",
+    "noAccount": "계정이 없으신가요?",
+    "hasAccount": "이미 계정이 있으신가요?",
+    "loginSuccess": "로그인 성공",
+    "registerSuccess": "회원가입 성공",
+    "loginError": "로그인 실패",
+    "registerError": "회원가입 실패"
+  },
+  "membership": {
+    "title": "멤버십 센터",
+    "currentPlan": "현재 플랜",
+    "free": "무료",
+    "premium": "프리미엄",
+    "upgrade": "멤버십 업그레이드",
+    "renewal": "갱신",
+    "paymentMethods": "결제 방법",
+    "usdt": "USDT",
+    "alipay": "알리페이",
+    "price": "가격",
+    "duration": "기간",
+    "monthly": "월",
+    "yearly": "년",
+    "features": {
+      "unlimitedCalculations": "무제한 계산",
+      "advancedFeatures": "고급 기능",
+      "prioritySupport": "우선 고객 지원",
+      "exportData": "데이터 내보내기"
+    }
+  },
+  "themes": {
+    "classic": "클래식 금융",
+    "modern": "모던 미니멀",
+    "dark": "다크 프로페셔널"
+  },
+  "common": {
+    "save": "저장",
+    "cancel": "취소",
+    "confirm": "확인",
+    "loading": "로딩 중...",
+    "error": "오류",
+    "success": "성공",
+    "warning": "경고",
+    "info": "정보"
+  }
+}

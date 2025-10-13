@@ -1,0 +1,105 @@
+{
+  "app": {
+    "title": "Speculation Calculator",
+    "subtitle": "Beichen Team Focus on Quantitative Risk Management",
+    "description": "Professional speculation calculator with leverage trading, profit reinvestment, and compound interest calculation"
+  },
+  "navigation": {
+    "calculator": "Calculator",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "calculator": {
+    "title": "Speculation Calculator",
+    "accountFunds": "Account Total Funds",
+    "leverage": "Leverage",
+    "direction": "Direction",
+    "long": "Long",
+    "short": "Short",
+    "entryPrice": "Entry Price",
+    "riskRatio": "Risk Ratio (%)",
+    "feeEstimate": "Fee Estimate (%)",
+    "profitReinvestment": "Profit Reinvestment",
+    "profitTrigger": "Profit Trigger (%)",
+    "reinvestmentRatio": "Reinvestment Ratio (%)",
+    "compoundInterest": "Compound Interest",
+    "rounds": "Rounds",
+    "stopLoss": "Stop Loss Price",
+    "profitLossRatio": "Profit/Loss Ratio",
+    "calculate": "Calculate",
+    "reset": "Reset"
+  },
+  "results": {
+    "basicCalculation": "Basic Calculation Results",
+    "stopLossPrice": "Stop Loss Price",
+    "takeProfitPrice": "Take Profit Price",
+    "marginUsed": "Margin Used",
+    "fee": "Fee",
+    "pnl": "P&L",
+    "riskRatio": "Risk Ratio",
+    "notionalValue": "Notional Position Value",
+    "profitReinvestment": "Profit Reinvestment Calculation",
+    "triggerPrice": "Reinvestment Trigger Price",
+    "newCostPrice": "New Cost Price After Reinvestment",
+    "additionalNotionalValue": "Additional Notional Value",
+    "additionalMargin": "Additional Margin",
+    "newStopLoss": "New Stop Loss After Reinvestment",
+    "newTakeProfit": "New Take Profit After Reinvestment",
+    "newRiskRatio": "Risk Ratio",
+    "totalPositionValue": "Total Position Value After Reinvestment",
+    "compoundInterest": "Compound Interest Results",
+    "round": "Round {{round}}",
+    "totalFunds": "Total Funds"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm Password",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "loginSuccess": "Login successful",
+    "registerSuccess": "Registration successful",
+    "loginError": "Login failed",
+    "registerError": "Registration failed"
+  },
+  "membership": {
+    "title": "Membership Center",
+    "currentPlan": "Current Plan",
+    "free": "Free",
+    "premium": "Premium",
+    "upgrade": "Upgrade Membership",
+    "renewal": "Renewal",
+    "paymentMethods": "Payment Methods",
+    "usdt": "USDT",
+    "alipay": "Alipay",
+    "price": "Price",
+    "duration": "Duration",
+    "monthly": "Month",
+    "yearly": "Year",
+    "features": {
+      "unlimitedCalculations": "Unlimited Calculations",
+      "advancedFeatures": "Advanced Features",
+      "prioritySupport": "Priority Support",
+      "exportData": "Data Export"
+    }
+  },
+  "themes": {
+    "classic": "Classic Finance",
+    "modern": "Modern Minimal",
+    "dark": "Dark Professional"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Info"
+  }
+}

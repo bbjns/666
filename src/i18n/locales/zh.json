@@ -1,0 +1,105 @@
+{
+  "app": {
+    "title": "投机计算器",
+    "subtitle": "北辰团队专注量化风险管理",
+    "description": "专业的投机计算器，支持杠杆交易、浮盈加仓、复利计算等功能"
+  },
+  "navigation": {
+    "calculator": "计算器",
+    "profile": "个人中心",
+    "settings": "设置",
+    "logout": "退出登录"
+  },
+  "calculator": {
+    "title": "投机计算器",
+    "accountFunds": "账户总资金",
+    "leverage": "杠杆",
+    "direction": "方向",
+    "long": "做多",
+    "short": "做空",
+    "entryPrice": "开仓价",
+    "riskRatio": "风险占比 (%)",
+    "feeEstimate": "手续费估算 (%)",
+    "profitReinvestment": "浮盈加仓",
+    "profitTrigger": "盈利触发 (%)",
+    "reinvestmentRatio": "加仓比例 (%)",
+    "compoundInterest": "复利计算",
+    "rounds": "复利轮数",
+    "stopLoss": "止损价",
+    "profitLossRatio": "盈亏比",
+    "calculate": "计算",
+    "reset": "重置"
+  },
+  "results": {
+    "basicCalculation": "基础计算结果",
+    "stopLossPrice": "止损价",
+    "takeProfitPrice": "止盈价",
+    "marginUsed": "开仓占用资金",
+    "fee": "手续费",
+    "pnl": "平仓盈亏",
+    "riskRatio": "风险占比",
+    "notionalValue": "名义仓位价值",
+    "profitReinvestment": "浮盈加仓计算",
+    "triggerPrice": "加仓触发价",
+    "newCostPrice": "加仓后成本价",
+    "additionalNotionalValue": "名义加仓价值",
+    "additionalMargin": "加仓保证金",
+    "newStopLoss": "加仓后止损价",
+    "newTakeProfit": "加仓后止盈价",
+    "newRiskRatio": "风险占比",
+    "totalPositionValue": "加仓后总仓位价值",
+    "compoundInterest": "复利计算结果",
+    "round": "第{{round}}轮",
+    "totalFunds": "总资金"
+  },
+  "auth": {
+    "login": "登录",
+    "register": "注册",
+    "email": "邮箱",
+    "password": "密码",
+    "confirmPassword": "确认密码",
+    "forgotPassword": "忘记密码？",
+    "noAccount": "还没有账户？",
+    "hasAccount": "已有账户？",
+    "loginSuccess": "登录成功",
+    "registerSuccess": "注册成功",
+    "loginError": "登录失败",
+    "registerError": "注册失败"
+  },
+  "membership": {
+    "title": "会员中心",
+    "currentPlan": "当前套餐",
+    "free": "免费版",
+    "premium": "高级版",
+    "upgrade": "升级会员",
+    "renewal": "续费",
+    "paymentMethods": "支付方式",
+    "usdt": "USDT",
+    "alipay": "支付宝",
+    "price": "价格",
+    "duration": "时长",
+    "monthly": "月",
+    "yearly": "年",
+    "features": {
+      "unlimitedCalculations": "无限次计算",
+      "advancedFeatures": "高级功能",
+      "prioritySupport": "优先客服支持",
+      "exportData": "数据导出"
+    }
+  },
+  "themes": {
+    "classic": "经典金融",
+    "modern": "现代简约",
+    "dark": "暗黑专业"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "取消",
+    "confirm": "确认",
+    "loading": "加载中...",
+    "error": "错误",
+    "success": "成功",
+    "warning": "警告",
+    "info": "信息"
+  }
+}
