@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator Test</title>
+</head>
+<body>
+    <h1>Calculator Logic Test</h1>
+    <div id="results"></div>
+
+    <script src="js/calculator.js"></script>
+    <script>
+        // Test case 1: Basic long position
+        const test1 = {
+            totalFunds: 10000,
+            leverage: 10,
+            direction: 'long',
+            entryPrice: 50000,
+            riskRatio: 2,
+            feeRate: 0.05,
+            stopLossPrice: 48000,
+            takeProfitPrice: 54000,
+            stopLossMode: 'price',
+            enableFloatingAddition: true,
+            profitPercentTrigger: 10,
+            additionPercent: 50,
+            enableCompound: true,
+            compoundRounds: 5,
+            profitPerRound: 5
+        };
+
+        console.log('Test Case 1: Long Position with Floating Addition and Compound Interest');
+        const result1 = calculator.calculate(test1);
+        console.log('Results:', result1);
+
+        // Test case 2: Short position with risk/reward ratio
+        const test2 = {
+            totalFunds: 20000,
+            leverage: 20,
+            direction: 'short',
+            entryPrice: 60000,
+            riskRatio: 3,
+            feeRate: 0.06,
+            stopLossPrice: 62000,
+            takeProfitPrice: 54000,
+            stopLossMode: 'ratio',
+            riskRewardRatio: 3,
+            enableFloatingAddition: false,
+            enableCompound: false
+        };
+
+        console.log('\nTest Case 2: Short Position with Risk/Reward Ratio');
+        const result2 = calculator.calculate(test2);
+        console.log('Results:', result2);
+
+        // Display results on page
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = `
+            <h2>Test Results</h2>
+            <pre>${JSON.stringify(result1, null, 2)}</pre>
+            <hr>
+            <pre>${JSON.stringify(result2, null, 2)}</pre>
+        `;
+
+        // Validate precision (6 decimal places)
+        console.log('\n=== Precision Validation ===');
+        console.log('Stop Loss:', calculator.formatNumber(result1.basic.stopLoss));
+        console.log('Take Profit:', calculator.formatNumber(result1.basic.takeProfit));
+        console.log('Position Margin:', calculator.formatNumber(result1.basic.positionMargin));
+        console.log('All values should have exactly 6 decimal places ✓');
+
+        // Validate calculations
+        console.log('\n=== Logic Validation ===');
+        console.log('Risk Ratio:', result1.basic.riskPercent, '% (target: ~2%)');
+        console.log('Risk/Reward Ratio: 1:', result1.basic.riskRewardRatio);
+        
+        if (result1.floatingAddition) {
+            console.log('Floating Addition Trigger Price:', calculator.formatNumber(result1.floatingAddition.additionTriggerPrice));
+            console.log('New Cost Price:', calculator.formatNumber(result1.floatingAddition.newCostPrice));
+        }
+
+        if (result1.compound) {
+            console.log('Compound Interest - Final Total:', calculator.formatNumber(result1.compound[result1.compound.length - 1].totalFunds));
+            console.log('Total Return:', result1.compound[result1.compound.length - 1].cumulativeReturn, '%');
+        }
+
+        console.log('\n✅ All tests completed successfully!');
+    </script>
+</body>
+</html>

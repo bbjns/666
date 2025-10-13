@@ -1,140 +1,391 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>合约 / 期货计算器</title>
-<style>
-  :root{--bg:#0b0b0b;--panel:#111;--accent:#f0c674;--muted:#b59e5a;--input:#1c1c1c}
-  html,body{height:100%;margin:0;background:var(--bg);color:var(--accent);font-family:Inter, "Segoe UI", Roboto, Arial;}
-  header{padding:18px 16px 8px;text-align:center}
-  header h1{margin:0;font-size:18px;color:var(--muted);letter-spacing:0.6px}
-  .wrap{max-width:520px;margin:0 auto;padding:12px}
-  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;margin:10px 0}
-  label{display:block;font-size:13px;color:#d6c27a;margin-bottom:6px}
-  input,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:var(--input);color:var(--accent);font-size:15px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .result{background:var(--panel);padding:12px;border-radius:8px;color:#efe6c0;font-size:14px;white-space:pre-wrap;min-height:120px}
-  footer{color:#8f7a3b;text-align:center;font-size:12px;padding:8px}
-  .bottom-bar{position:fixed;left:0;right:0;bottom:0;background:#090909;padding:12px;border-top:1px solid rgba(255,255,255,0.03)}
-  .btn{width:48%;padding:12px;border-radius:10px;border:none;font-weight:700}
-  .btn-calc{background:linear-gradient(135deg,#f0c674,#e2b857);color:#000}
-  .btn-reset{background:#2a2a2a;color:var(--accent)}
-  @media(min-width:700px){.wrap{padding:24px}.card{padding:18px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>投机计算器 - Speculation Calculator</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/themes.css">
+    <link rel="stylesheet" href="styles/mobile.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<header><h1>合约 / 期货计算器</h1></header>
-<div class="wrap">
-  <div class="card">
-    <label>账户总资金 (USDT)</label>
-    <input id="totalBalance" type="number" placeholder="例如 10000" />
-    <div style="height:8px"></div>
-    <label>仓位保证金 (USDT)</label>
-    <input id="position" type="number" placeholder="例如 300" />
-    <div style="height:8px"></div>
-    <div class="grid">
-      <div><label>方向</label>
-        <select id="direction"><option value="long">做多</option><option value="short">做空</option></select>
-      </div>
-      <div><label>杠杆倍数</label><input id="leverage" type="number" placeholder="例如 10" /></div>
-    </div>
-    <div style="height:10px"></div>
-    <label>开仓价</label>
-    <input id="entry" type="number" placeholder="例如 25000" />
-    <label style="margin-top:10px">当前价</label>
-    <input id="current" type="number" placeholder="例如 25200" />
-    <label style="margin-top:10px">平仓价（可选，留空则使用当前价）</label>
-    <input id="closePrice" type="number" placeholder="例如 26000" />
-    <div style="height:8px"></div>
-    <div class="grid">
-      <div><label>止损比例 (%)</label><input id="stopLoss" type="number" placeholder="例如 3" /></div>
-      <div><label>手续费 (%)</label><input id="fee" type="number" placeholder="例如 0.05" /></div>
-    </div>
-    <div style="height:8px"></div>
-    <label>风险占比 (%)（占账户总资金）</label>
-    <input id="riskPct" type="number" placeholder="例如 3" value="3" />
-    <div style="height:10px"></div>
-    <label>复利轮数（可选）</label>
-    <input id="compoundRounds" type="number" placeholder="例如 5" />
-  </div>
-  <div class="card">
-    <label>计算结果</label>
-    <div id="result" class="result">请填写参数并点击下方“计算”</div>
-  </div>
-  <footer>北辰团队出品</footer>
-</div>
-<div class="bottom-bar">
-  <button class="btn btn-calc" id="calcBtn">计算</button>
-  <button class="btn btn-reset" id="resetBtn">重置</button>
-</div>
-<script>
-function $(id){return document.getElementById(id)}
-function toNum(v){v=parseFloat(v);return isFinite(v)?v:0}
-function fmt(v){return Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:8})}
-function calcAll(){
-  const totalBalance = toNum($('totalBalance').value)
-  const position = toNum($('position').value)
-  const direction = $('direction').value
-  const leverage = Math.max(1, toNum($('leverage').value))
-  const entry = toNum($('entry').value)
-  const current = toNum($('current').value)
-  const closePriceInput = toNum($('closePrice').value)
-  const closePrice = closePriceInput > 0 ? closePriceInput : current
-  const stopLossPct = toNum($('stopLoss').value)
-  const feePct = toNum($('fee').value) / 100.0
-  const riskPct = toNum($('riskPct').value)
-  const compoundRounds = Math.max(0, Math.floor(toNum($('compoundRounds').value)))
-  if(position <= 0 || entry <= 0 || (current <= 0 && closePrice <=0) || leverage <= 0){
-    $('result').textContent = '请确保：账户/仓位/开仓价/当前价/杠杆 填写正确且大于 0。';return
-  }
-  const notional = position * leverage
-  const contracts = notional / entry
-  const priceChange = (closePrice - entry)
-  const pnlSign = direction === 'long' ? 1 : -1
-  const pnlUSDT = contracts * priceChange * pnlSign
-  const pnlPctOfMargin = (pnlUSDT / position) * 100.0
-  const currentChange = (current - entry)
-  const currentPnl = contracts * currentChange * pnlSign
-  const currentPnlPct = (currentPnl / position) * 100.0
-  let stopPrice = null, lossAtStop = 0
-  if(stopLossPct > 0){
-    stopPrice = direction === 'long' ? entry * (1 - stopLossPct/100.0) : entry * (1 + stopLossPct/100.0)
-    lossAtStop = Math.abs(notional * (stopLossPct/100.0))
-  }
-  const riskAmount = totalBalance * (riskPct / 100.0)
-  const impliedStopLossPct = (notional > 0) ? (riskAmount / notional) * 100.0 : 0
-  const impliedStopPrice = direction === 'long' ? entry * (1 - impliedStopLossPct/100.0) : entry * (1 + impliedStopLossPct/100.0)
-  const feeAmount = Math.abs(notional) * feePct
-  const profitAtClose = pnlUSDT
-  const profitToLossRatio = (lossAtStop > 0) ? (profitAtClose / lossAtStop) : null
-  let compoundBalance = totalBalance
-  if(compoundRounds > 0){
-    for(let i=0;i<compoundRounds;i++){compoundBalance += profitAtClose}
-  }
-  const lines = []
-  lines.push('方向：' + (direction==='long' ? '做多' : '做空'))
-  lines.push('开仓价：' + fmt(entry) + ' 平仓价：' + fmt(closePrice))
-  lines.push('杠杆：' + leverage + '× 仓位保证金：' + fmt(position) + ' USDT')
-  lines.push('名义本金：' + fmt(notional) + ' USDT')
-  lines.push('------------------------------')
-  lines.push('当前浮动盈亏：' + (currentPnl >= 0 ? '+' : '') + fmt(currentPnl) + ' USDT (' + currentPnlPct.toFixed(2) + '%)')
-  lines.push('按平仓价盈亏：' + (pnlUSDT >= 0 ? '+' : '') + fmt(pnlUSDT) + ' USDT (' + pnlPctOfMargin.toFixed(2) + '%)')
-  lines.push('手续费估算：' + fmt(feeAmount) + ' USDT')
-  if(stopPrice !== null){
-    lines.push('止损价：' + fmt(stopPrice) + ' 止损亏损金额：-' + fmt(lossAtStop) + ' USDT')
-  }
-  lines.push('账户总资金：' + fmt(totalBalance) + ' USDT')
-  lines.push('风险占比：' + riskPct.toFixed(2) + '% 风险金额：' + fmt(riskAmount) + ' USDT')
-  lines.push('建议止损：' + impliedStopLossPct.toFixed(4) + '% 对应价：' + fmt(impliedStopPrice))
-  if(profitToLossRatio!==null){lines.push('盈亏比：' + profitToLossRatio.toFixed(2) + ' : 1')}
-  lines.push('------------------------------')
-  lines.push('占用保证金：' + fmt(position) + ' USDT')
-  if(lossAtStop > riskAmount){lines.push('⚠️ 止损金额超过风险预算，建议调整仓位或止损。')}else{lines.push('✅ 止损金额在风险预算内。')}
-  if(compoundRounds>0){lines.push('复利 '+compoundRounds+' 轮后账户约：'+fmt(compoundBalance)+' USDT')}
-  $('result').textContent = lines.join('\n')
-}
-$('calcBtn').addEventListener('click', calcAll)
-$('resetBtn').addEventListener('click', ()=>{document.querySelectorAll('input').forEach(i=>i.value='');$('direction').value='long';$('result').textContent='请填写参数并点击下方“计算”'})
-</script>
-</body></html>
+    <!-- Mobile Menu Overlay -->
+    <div class="menu-overlay" id="menuOverlay"></div>
+    
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 class="app-title" data-i18n="appTitle">投机计算器</h2>
+            <p class="app-subtitle" data-i18n="appSubtitle">北辰团队专注量化.风险管理</p>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item active" data-page="calculator">
+                <span class="nav-icon">📊</span>
+                <span data-i18n="navCalculator">计算器</span>
+            </li>
+            <li class="nav-item" data-page="member">
+                <span class="nav-icon">👤</span>
+                <span data-i18n="navMember">会员中心</span>
+            </li>
+            <li class="nav-item" data-page="settings">
+                <span class="nav-icon">⚙️</span>
+                <span data-i18n="navSettings">设置</span>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="member-status" id="memberStatus">
+                <span data-i18n="notLoggedIn">未登录</span>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <button class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="header-title">
+                <h1 data-i18n="appTitle">投机计算器</h1>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="themeBtn" title="Theme">
+                    <span>🎨</span>
+                </button>
+                <button class="icon-btn" id="langBtn" title="Language">
+                    <span>🌐</span>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Calculator Page -->
+        <div class="page active" id="calculatorPage">
+            <div class="container">
+                <div class="calculator-wrapper">
+                    <!-- Input Section -->
+                    <div class="card calculator-inputs">
+                        <h3 class="card-title" data-i18n="inputParameters">输入参数</h3>
+                        
+                        <div class="form-group">
+                            <label data-i18n="totalFunds">账户总资金</label>
+                            <input type="number" id="totalFunds" class="form-control" placeholder="10000" value="10000" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="leverage">杠杆</label>
+                            <input type="number" id="leverage" class="form-control" placeholder="10" value="10" min="1" max="125">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="direction">做多/做空</label>
+                            <div class="button-group">
+                                <button class="btn-option active" data-value="long" id="btnLong" data-i18n="long">做多</button>
+                                <button class="btn-option" data-value="short" id="btnShort" data-i18n="short">做空</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="entryPrice">开仓价</label>
+                            <input type="number" id="entryPrice" class="form-control" placeholder="50000" value="50000" step="0.000001">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="riskRatio">风险占比 (%)</label>
+                            <input type="number" id="riskRatio" class="form-control" placeholder="2" value="2" step="0.1" min="0" max="100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="feeRate">手续费率 (%)</label>
+                            <input type="number" id="feeRate" class="form-control" placeholder="0.05" value="0.05" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="stopLossMode">止损模式</label>
+                            <div class="button-group">
+                                <button class="btn-option active" data-value="price" id="btnPriceMode" data-i18n="stopLossPrice">止损价</button>
+                                <button class="btn-option" data-value="ratio" id="btnRatioMode" data-i18n="riskRewardRatio">盈亏比</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" id="stopLossPriceGroup">
+                            <label data-i18n="stopLossPrice">止损价</label>
+                            <input type="number" id="stopLossPrice" class="form-control" placeholder="48000" value="48000" step="0.000001">
+                        </div>
+                        
+                        <div class="form-group hidden" id="riskRewardGroup">
+                            <label data-i18n="riskRewardRatio">盈亏比 (1:x)</label>
+                            <input type="number" id="riskRewardRatioInput" class="form-control" placeholder="2" value="2" step="0.1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label data-i18n="takeProfitPrice">止盈价</label>
+                            <input type="number" id="takeProfitPrice" class="form-control" placeholder="54000" value="54000" step="0.000001">
+                        </div>
+                        
+                        <!-- Floating Profit Addition -->
+                        <div class="section-divider"></div>
+                        <h4 class="section-title" data-i18n="floatingProfitAddition">浮盈加仓</h4>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enableFloatingAddition" class="checkbox">
+                                <span data-i18n="enableFloatingAddition">启用浮盈加仓</span>
+                            </label>
+                        </div>
+                        
+                        <div id="floatingAdditionInputs" class="hidden">
+                            <div class="form-group">
+                                <label data-i18n="profitPercentTrigger">盈利百分比触发 (%)</label>
+                                <input type="number" id="profitPercentTrigger" class="form-control" placeholder="10" value="10" step="0.1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label data-i18n="additionPercent">加仓百分比 (%)</label>
+                                <input type="number" id="additionPercent" class="form-control" placeholder="50" value="50" step="0.1">
+                            </div>
+                        </div>
+                        
+                        <!-- Compound Interest -->
+                        <div class="section-divider"></div>
+                        <h4 class="section-title" data-i18n="compoundInterest">复利计算</h4>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="enableCompound" class="checkbox">
+                                <span data-i18n="enableCompound">启用复利计算</span>
+                            </label>
+                        </div>
+                        
+                        <div id="compoundInputs" class="hidden">
+                            <div class="form-group">
+                                <label data-i18n="compoundRounds">复利轮数</label>
+                                <input type="number" id="compoundRounds" class="form-control" placeholder="10" value="10" min="1" max="100">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label data-i18n="profitPerRound">每轮盈利率 (%)</label>
+                                <input type="number" id="profitPerRound" class="form-control" placeholder="5" value="5" step="0.1">
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary btn-calculate" id="calculateBtn" data-i18n="calculate">计算</button>
+                    </div>
+                    
+                    <!-- Results Section -->
+                    <div class="card calculator-results">
+                        <h3 class="card-title" data-i18n="calculationResults">计算结果</h3>
+                        
+                        <div id="resultsContent">
+                            <div class="empty-state">
+                                <span class="empty-icon">📈</span>
+                                <p data-i18n="clickCalculate">点击计算按钮查看结果</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Member Page -->
+        <div class="page" id="memberPage">
+            <div class="container">
+                <div class="member-wrapper">
+                    <div class="card" id="loginCard">
+                        <h3 class="card-title" data-i18n="memberLogin">会员登录</h3>
+                        
+                        <div class="tabs">
+                            <button class="tab-btn active" data-tab="login" data-i18n="login">登录</button>
+                            <button class="tab-btn" data-tab="register" data-i18n="register">注册</button>
+                        </div>
+                        
+                        <div class="tab-content active" id="loginTab">
+                            <div class="form-group">
+                                <label data-i18n="email">邮箱</label>
+                                <input type="email" id="loginEmail" class="form-control" placeholder="your@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="password">密码</label>
+                                <input type="password" id="loginPassword" class="form-control">
+                            </div>
+                            <button class="btn btn-primary" id="loginBtn" data-i18n="login">登录</button>
+                        </div>
+                        
+                        <div class="tab-content" id="registerTab">
+                            <div class="form-group">
+                                <label data-i18n="email">邮箱</label>
+                                <input type="email" id="registerEmail" class="form-control" placeholder="your@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="password">密码</label>
+                                <input type="password" id="registerPassword" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="confirmPassword">确认密码</label>
+                                <input type="password" id="confirmPassword" class="form-control">
+                            </div>
+                            <button class="btn btn-primary" id="registerBtn" data-i18n="register">注册</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card hidden" id="memberDashboard">
+                        <h3 class="card-title" data-i18n="memberCenter">会员中心</h3>
+                        
+                        <div class="member-info">
+                            <div class="info-row">
+                                <span data-i18n="email">邮箱:</span>
+                                <strong id="userEmail"></strong>
+                            </div>
+                            <div class="info-row">
+                                <span data-i18n="membershipStatus">会员状态:</span>
+                                <strong id="membershipStatus" data-i18n="freeMember">免费会员</strong>
+                            </div>
+                            <div class="info-row">
+                                <span data-i18n="expiryDate">到期时间:</span>
+                                <strong id="expiryDate">--</strong>
+                            </div>
+                        </div>
+                        
+                        <div class="membership-plans">
+                            <h4 data-i18n="upgradeMembership">升级会员</h4>
+                            
+                            <div class="plan-cards">
+                                <div class="plan-card">
+                                    <h5 data-i18n="monthlyPlan">月度会员</h5>
+                                    <div class="plan-price">
+                                        <span class="price">¥99</span>
+                                        <span class="period" data-i18n="perMonth">/月</span>
+                                    </div>
+                                    <button class="btn btn-outline" data-plan="monthly" data-i18n="selectPlan">选择</button>
+                                </div>
+                                
+                                <div class="plan-card featured">
+                                    <div class="plan-badge" data-i18n="recommended">推荐</div>
+                                    <h5 data-i18n="yearlyPlan">年度会员</h5>
+                                    <div class="plan-price">
+                                        <span class="price">¥999</span>
+                                        <span class="period" data-i18n="perYear">/年</span>
+                                    </div>
+                                    <button class="btn btn-primary" data-plan="yearly" data-i18n="selectPlan">选择</button>
+                                </div>
+                                
+                                <div class="plan-card">
+                                    <h5 data-i18n="lifetimePlan">终身会员</h5>
+                                    <div class="plan-price">
+                                        <span class="price">¥2999</span>
+                                        <span class="period" data-i18n="lifetime">/终身</span>
+                                    </div>
+                                    <button class="btn btn-outline" data-plan="lifetime" data-i18n="selectPlan">选择</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-secondary" id="logoutBtn" data-i18n="logout">退出登录</button>
+                    </div>
+                    
+                    <!-- Payment Modal -->
+                    <div class="modal" id="paymentModal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 data-i18n="selectPaymentMethod">选择支付方式</h3>
+                                <button class="modal-close">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="payment-methods">
+                                    <button class="payment-method" data-method="alipay">
+                                        <span class="payment-icon">💳</span>
+                                        <span data-i18n="alipay">支付宝</span>
+                                    </button>
+                                    <button class="payment-method" data-method="usdt">
+                                        <span class="payment-icon">🪙</span>
+                                        <span>USDT</span>
+                                    </button>
+                                </div>
+                                
+                                <div class="payment-details hidden" id="paymentDetails">
+                                    <div id="alipayDetails" class="hidden">
+                                        <p data-i18n="alipayInstructions">请使用支付宝扫描二维码完成支付</p>
+                                        <div class="qr-code-placeholder">
+                                            <span>QR Code</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="usdtDetails" class="hidden">
+                                        <p data-i18n="usdtInstructions">请转账到以下USDT地址</p>
+                                        <div class="address-box">
+                                            <code>TYourUSDTAddressHere123456789</code>
+                                            <button class="btn-copy" data-i18n="copy">复制</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings Page -->
+        <div class="page" id="settingsPage">
+            <div class="container">
+                <div class="card">
+                    <h3 class="card-title" data-i18n="settings">设置</h3>
+                    
+                    <div class="settings-section">
+                        <h4 data-i18n="theme">主题</h4>
+                        <div class="theme-options">
+                            <button class="theme-btn active" data-theme="dark-blue" style="background: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);">
+                                <span data-i18n="darkBlue">深蓝金融</span>
+                            </button>
+                            <button class="theme-btn" data-theme="dark-green" style="background: linear-gradient(135deg, #0a3d2c 0%, #1a5c45 100%);">
+                                <span data-i18n="darkGreen">墨绿专业</span>
+                            </button>
+                            <button class="theme-btn" data-theme="dark-purple" style="background: linear-gradient(135deg, #2d1b4e 0%, #4a2c6f 100%);">
+                                <span data-i18n="darkPurple">紫色尊贵</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h4 data-i18n="language">语言</h4>
+                        <div class="language-options">
+                            <button class="lang-btn active" data-lang="zh">
+                                <span class="flag">🇨🇳</span>
+                                <span>中文</span>
+                            </button>
+                            <button class="lang-btn" data-lang="en">
+                                <span class="flag">🇺🇸</span>
+                                <span>English</span>
+                            </button>
+                            <button class="lang-btn" data-lang="ko">
+                                <span class="flag">🇰🇷</span>
+                                <span>한국어</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h4 data-i18n="about">关于</h4>
+                        <div class="about-info">
+                            <p><strong data-i18n="appTitle">投机计算器</strong></p>
+                            <p data-i18n="appSubtitle">北辰团队专注量化.风险管理</p>
+                            <p data-i18n="version">版本: 1.0.0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script src="js/i18n.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/member.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
