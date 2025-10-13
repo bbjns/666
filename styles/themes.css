@@ -1,0 +1,43 @@
+/* Theme: Dark Blue (Default) */
+[data-theme="dark-blue"] {
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --background: #0f1629;
+    --surface: #1a1f3a;
+    --surface-light: #2d3561;
+    --border-color: #334155;
+}
+
+/* Theme: Dark Green */
+[data-theme="dark-green"] {
+    --primary-color: #10b981;
+    --primary-hover: #059669;
+    --background: #0a1f1a;
+    --surface: #0a3d2c;
+    --surface-light: #1a5c45;
+    --border-color: #1e5a42;
+}
+
+/* Theme: Dark Purple */
+[data-theme="dark-purple"] {
+    --primary-color: #a855f7;
+    --primary-hover: #9333ea;
+    --background: #1a0f2e;
+    --surface: #2d1b4e;
+    --surface-light: #4a2c6f;
+    --border-color: #3e2857;
+}
+
+/* Smooth theme transition */
+body,
+.sidebar,
+.header,
+.card,
+.form-control,
+.btn,
+.nav-item,
+.modal-content,
+.plan-card,
+.result-item {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
